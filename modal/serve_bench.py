@@ -26,7 +26,7 @@ import modal
 
 MODEL = "/weights/Inkling-2-Mini"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GPU = "RTX-PRO-6000"
+GPU = os.environ.get("INKLING_GPU", "RTX-PRO-6000")  # B300 for the datacenter port
 vol = modal.Volume.from_name("inkling2-mini-weights")
 cache_vol = modal.Volume.from_name("inkling2-engine-cache", create_if_missing=True)
 
@@ -179,7 +179,8 @@ def main(engine: str = "ours", extra: str = "", tag: str = "", client: str = "",
           # vLLM with the flags of its Inkling-2-Mini 5090 pull request (vllm-project/vllm#69168)
           "vllm-fp8kv": lambda: run_vllm.remote(["--kv-cache-dtype", "fp8", "--attention-backend", "FLASHINFER"] + xs, cl)}[engine]
     res = fn()
-    out = ROOT / "results" / f"serve_{engine_file}{'-' + tag if tag else ''}.json"
+    gpu = "" if GPU == "RTX-PRO-6000" else f"{GPU.lower()}/"  # other GPUs: results/<gpu>/
+    out = ROOT / "results" / f"{gpu}serve_{engine_file}{'-' + tag if tag else ''}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, indent=1))
     print(json.dumps({k: v for k, v in res.items() if k != "error"}, indent=1)[:4000])

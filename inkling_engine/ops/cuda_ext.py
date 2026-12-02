@@ -20,20 +20,26 @@ _HEADERS = ["common.cuh"]
 _mod = None
 
 
+def _gencode():
+    """Arch-specific target of the current device: sm_120a (RTX PRO 6000 / 5090), sm_100a (B200), sm_103a (B300)."""
+    major, minor = torch.cuda.get_device_capability()
+    return f"-gencode=arch=compute_{major}{minor}a,code=sm_{major}{minor}a"
+
+
 def mod():
     global _mod
     if _mod is None:
         from torch.utils.cpp_extension import load
 
         paths = [os.path.join(_SRC, s) for s in _SOURCES]
-        h = hashlib.sha1(b"".join(open(p, "rb").read() for p in paths + [os.path.join(_SRC, x) for x in _HEADERS])).hexdigest()[:12]
+        h = hashlib.sha1(_gencode().encode() + b"".join(open(p, "rb").read() for p in paths + [os.path.join(_SRC, x) for x in _HEADERS])).hexdigest()[:12]
         root = os.environ.get("INKLING_EXT_DIR") or (
             "/cache/torch_ext" if os.access("/cache", os.W_OK) else os.path.expanduser("~/.cache/inkling/torch_ext"))
         build = os.path.join(root, h)
         os.makedirs(build, exist_ok=True)
         _mod = load(name=f"inkling_ss_{h}", sources=paths, build_directory=build, verbose=False,
                     extra_cflags=["-O3"],
-                    extra_cuda_cflags=["-O3", "-gencode=arch=compute_120a,code=sm_120a", "-lineinfo",
+                    extra_cuda_cflags=["-O3", _gencode(), "-lineinfo",
                                        "--expt-relaxed-constexpr", "-std=c++17"])
     return _mod
 

@@ -346,7 +346,7 @@ def reference_outputs(tok, with_logprobs=True):
 
 
 # ----------------------------------------------------------------------------- modal entry
-@app.function(gpu="RTX-PRO-6000", volumes={"/weights": vol}, timeout=3 * 3600, cpu=8, memory=65536)
+@app.function(gpu=os.environ.get("INKLING_GPU", "RTX-PRO-6000"), volumes={"/weights": vol}, timeout=3 * 3600, cpu=8, memory=65536)
 def run(mode: str, config: str, mem_frac: float):
     import subprocess
     import time

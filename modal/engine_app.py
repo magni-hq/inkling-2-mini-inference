@@ -18,10 +18,13 @@ TRANSFORMERS_SHA = "2f1bc5e321b9a736200a590d6e7743ccdeb60772"
 vol = modal.Volume.from_name("inkling2-mini-weights")
 cache_vol = modal.Volume.from_name("inkling2-engine-cache", create_if_missing=True)
 
+GPU = os.environ.get("INKLING_GPU", "RTX-PRO-6000")  # B300 for the datacenter port
+# CUDA 12.8 (nvcc and torch's NVRTC) does not know sm_103 (B300): datacenter Blackwell uses CUDA 13.0 throughout.
+CUDA, TORCH_CU = ("13.0.1", "cu130") if GPU.startswith("B") else ("12.8.1", "cu128")
 image = (
-    modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu22.04", add_python="3.11")
+    modal.Image.from_registry(f"nvidia/cuda:{CUDA}-devel-ubuntu22.04", add_python="3.11")
     .apt_install("git")
-    .pip_install("torch==2.9.1", "torchvision==0.24.1", index_url="https://download.pytorch.org/whl/cu128")
+    .pip_install("torch==2.9.1", "torchvision==0.24.1", index_url=f"https://download.pytorch.org/whl/{TORCH_CU}")
     .pip_install(
         "safetensors>=0.5",
         "numpy",
@@ -53,7 +56,6 @@ image = (
 SCRIPT_DIRS = ["/root/tests/gpu", "/root/bench", "/root/bench/experiments", "/root/tools"]
 
 app = modal.App("inkling2-engine", image=image)
-GPU = "RTX-PRO-6000"
 COMMON = dict(gpu=GPU, volumes={"/weights": vol, "/cache": cache_vol}, timeout=3600)
 
 
