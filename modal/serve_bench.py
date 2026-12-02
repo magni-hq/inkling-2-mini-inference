@@ -128,10 +128,10 @@ def serve_and_bench(cmd, env, port, model_name, version_cmd=None, client_args=()
 
 
 @app.function(image=ours_image, **COMMON)
-def run_ours(extra: list[str], client: tuple = (), cap_gib: float = 32.0):
+def run_ours(extra: list[str], client: tuple = (), cap_gib: float = 32.0, env: dict | None = None):
     args = ["--model", MODEL, "--port", "8000"] + extra
     cmd = [sys.executable, "-c", OURS_LAUNCH.format(cap=int(cap_gib * 2**30) if cap_gib else 2**50, args=args)]
-    return serve_and_bench(cmd, {"PYTHONPATH": "/root"}, 8000, "inkling-2-mini",
+    return serve_and_bench(cmd, {"PYTHONPATH": "/root", **(env or {})}, 8000, "inkling-2-mini",
                            "git -C /root describe --always 2>/dev/null; python -c 'import torch,triton;print(torch.__version__, triton.__version__)'",
                            client_args=client, label="ours-" + "-".join(a.strip("-") for a in extra)[:40])
 
@@ -168,7 +168,9 @@ def run_vllm(extra: list[str], client: tuple = ()):
 
 @app.local_entrypoint()
 def main(engine: str = "ours", extra: str = "", tag: str = "", client: str = "", cap_gib: float = 32.0,
-         whole_card: bool = False):
+         whole_card: bool = False, env: str = ""):
+    """--env "INKLING_X=1,INKLING_Y=2": environment of this engine's server (ours only)."""
+    envd = dict(kv.split("=", 1) for kv in env.split(",") if kv)
     """--whole-card: no memory cap, every engine on its own flags; results/serve_<engine>-uncapped[-tag].json."""
     if whole_card:
         cap_gib = 0.0
@@ -183,7 +185,8 @@ def main(engine: str = "ours", extra: str = "", tag: str = "", client: str = "",
             extra, client = f"--max-model-len 4096 {extra}".strip(), f"--ttft 1024 {client}".strip()
     xs = extra.split() if extra else []
     cl = tuple(client.split()) if client else ()
-    fn = {"ours": lambda: run_ours.remote(xs, cl, cap_gib), "ours-bf16": lambda: run_ours.remote(["--no-dense-fp8", "--no-fp4-prefill"] + xs, cl, cap_gib),
+    fn = {"ours": lambda: run_ours.remote(xs, cl, cap_gib, envd),
+          "ours-bf16": lambda: run_ours.remote(["--no-dense-fp8", "--no-fp4-prefill"] + xs, cl, cap_gib, envd),
           "sglang": lambda: run_sglang.remote(xs, cl), "vllm": lambda: run_vllm.remote(xs, cl),
           # vLLM with the flags of its Inkling-2-Mini 5090 pull request (vllm-project/vllm#69168)
           "vllm-fp8kv": lambda: run_vllm.remote(["--kv-cache-dtype", "fp8", "--attention-backend", "FLASHINFER"] + xs, cl)}[engine]

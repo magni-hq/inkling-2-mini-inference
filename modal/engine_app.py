@@ -56,7 +56,8 @@ image = (
 SCRIPT_DIRS = ["/root/tests/gpu", "/root/bench", "/root/bench/experiments", "/root/tools"]
 
 app = modal.App("inkling2-engine", image=image)
-COMMON = dict(gpu=GPU, volumes={"/weights": vol, "/cache": cache_vol}, timeout=3600)
+COMMON = dict(gpu=GPU, volumes={"/weights": vol, "/cache": cache_vol},
+              timeout=int(os.environ.get("INKLING_TIMEOUT", "3600")))  # experiments: INKLING_TIMEOUT=1200
 
 
 @app.function(**COMMON, memory=65536)

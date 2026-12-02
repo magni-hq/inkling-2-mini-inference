@@ -132,11 +132,13 @@ def main():
     if dump:
         os.makedirs(os.path.dirname(dump), exist_ok=True)
         model.capture_visits = list(range(cfg.num_visits + 1))  # hidden state entering every visit
+        model.debug_visit = int(os.environ.get("INKLING_DEBUG_VISIT", "0"))  # op-level tensors of one visit
         cache.reset_slot(1)
         _, caps = model.forward(Batch.build([SeqChunk(1, 0, len(ids), "all")], [ids]), cache)
-        model.capture_visits = []
+        model.capture_visits, model.debug_visit = [], None
+        caps.update({f"op_{k}": t for k, t in model.debug.items()})
         torch.save({"engine": full.float().cpu(), "hf": hf, "ids": ids,
-                    "visits": {k: v.float().cpu() for k, v in caps.items()}}, dump)
+                    "visits": {k: v.float().cpu().reshape(v.shape[0], -1) for k, v in caps.items()}}, dump)
     if hf is not None:
         top1, kl = compare("engine-vs-hf", full.cpu(), hf)
         ok &= top1 >= 0.90 and kl < 5e-2
