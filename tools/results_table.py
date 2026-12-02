@@ -13,9 +13,12 @@ import statistics
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# --gpu b300: results/b300/ (runs on other GPUs than the RTX PRO 6000)
+GPU_DIR = sys.argv[sys.argv.index("--gpu") + 1] if "--gpu" in sys.argv else ""
 ENGINES = [("ours", "this engine"), ("ours-bf16", "this engine, bf16"), ("vllm", "vLLM"), ("sglang", "SGLang")]
 # whole card: (files per container, label); a container may hold only some of the sections
 WHOLE = [(("ours-uncapped", "ours-uncapped-heldout"), "this engine"),
+         (("ours-bf16-uncapped",), "this engine, bf16 dense"),
          (("sglang-uncapped", "sglang-uncapped-heldout"), "SGLang"),
          (("vllm-uncapped", "vllm-uncapped-heldout"), "vLLM"),
          (("vllm-fp8kv-uncapped",), "vLLM, optimized flags")]
@@ -40,7 +43,7 @@ def containers(engine):
     """Result files of one engine, one per container (`engine` may be a tuple of file prefixes)."""
     names = [engine] if isinstance(engine, str) else engine
     pat = re.compile(rf"serve_({'|'.join(map(re.escape, names))})(-\d+)?\.json$")  # "ours" does not match "ours-uncapped"
-    files = sorted(p for p in (ROOT / "results").glob("serve_*.json") if pat.match(p.name))
+    files = sorted(p for p in (ROOT / "results" / GPU_DIR).glob("serve_*.json") if pat.match(p.name))
     return [r for r in (json.loads(p.read_text()) for p in files) if "error" not in r]
 
 

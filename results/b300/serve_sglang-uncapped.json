@@ -1,0 +1,395 @@
+{
+ "model": "/weights/Inkling-2-Mini",
+ "decode_greedy": {
+  "per_prompt": [
+   {
+    "prompt_tokens": 25,
+    "tok_s": [
+     200.8,
+     192.8,
+     200.9
+    ]
+   },
+   {
+    "prompt_tokens": 25,
+    "tok_s": [
+     532.4,
+     530.8,
+     532.1
+    ]
+   },
+   {
+    "prompt_tokens": 28,
+    "tok_s": [
+     336.9,
+     336.3,
+     336.2
+    ]
+   },
+   {
+    "prompt_tokens": 32,
+    "tok_s": [
+     332.4,
+     369.5,
+     369.3
+    ]
+   },
+   {
+    "prompt_tokens": 5,
+    "tok_s": [
+     816.7,
+     818.1,
+     817.7
+    ]
+   },
+   {
+    "prompt_tokens": 8,
+    "tok_s": [
+     668.9,
+     669.9,
+     670.8
+    ]
+   }
+  ],
+  "runs": [
+   385.8,
+   388.0,
+   393.3
+  ],
+  "overall_tok_s": 388.0
+ },
+ "decode_t1": {
+  "per_prompt": [
+   {
+    "prompt_tokens": 25,
+    "tok_s": [
+     22.0,
+     402.2,
+     305.3
+    ]
+   },
+   {
+    "prompt_tokens": 25,
+    "tok_s": [
+     391.2,
+     481.1,
+     490.1
+    ]
+   },
+   {
+    "prompt_tokens": 28,
+    "tok_s": [
+     271.6,
+     269.4,
+     282.1
+    ]
+   },
+   {
+    "prompt_tokens": 32,
+    "tok_s": [
+     319.6,
+     292.4,
+     348.0
+    ]
+   },
+   {
+    "prompt_tokens": 5,
+    "tok_s": [
+     265.9,
+     258.1,
+     246.6
+    ]
+   },
+   {
+    "prompt_tokens": 8,
+    "tok_s": [
+     407.8,
+     471.8,
+     664.0
+    ]
+   }
+  ],
+  "runs": [
+   98.3,
+   339.2,
+   346.9
+  ],
+  "overall_tok_s": 339.2
+ },
+ "ttft": {
+  "1024": {
+   "ttft_ms": 39.2,
+   "prefill_tok_s": 26107
+  },
+  "4096": {
+   "ttft_ms": 103.2,
+   "prefill_tok_s": 39681
+  },
+  "8192": {
+   "ttft_ms": 190.8,
+   "prefill_tok_s": 42933
+  },
+  "30000": {
+   "ttft_ms": 689.2,
+   "prefill_tok_s": 43529
+  }
+ },
+ "concurrency": {
+  "1": {
+   "aggregate_tok_s": 450.3,
+   "runs": [
+    200.8,
+    531.3,
+    336.1,
+    369.4,
+    816.5,
+    668.9
+   ]
+  },
+  "2": {
+   "aggregate_tok_s": 620.3,
+   "runs": [
+    385.4,
+    627.3,
+    613.3,
+    679.6,
+    1168.6,
+    387.5
+   ]
+  },
+  "4": {
+   "aggregate_tok_s": 920.5,
+   "runs": [
+    891.6,
+    935.8,
+    1006.8,
+    957.6,
+    905.1,
+    903.4
+   ]
+  }
+ },
+ "heldout": {
+  "greedy_k1": {
+   "tok_s": 350.3,
+   "runs": [
+    350.3,
+    350.4,
+    350.3
+   ],
+   "tokens": 9276,
+   "tokens_per_request": [
+    512,
+    285,
+    512,
+    390,
+    437,
+    512,
+    327,
+    248,
+    512,
+    304,
+    128,
+    189,
+    450,
+    333,
+    512,
+    156,
+    267,
+    392,
+    412,
+    512,
+    453,
+    512,
+    409,
+    512
+   ]
+  },
+  "greedy_k2": {
+   "tok_s": 612.1,
+   "runs": [
+    612.2,
+    612.1,
+    612.1
+   ],
+   "tokens": 9276,
+   "tokens_per_request": [
+    512,
+    285,
+    512,
+    390,
+    437,
+    512,
+    327,
+    248,
+    512,
+    304,
+    128,
+    189,
+    450,
+    333,
+    512,
+    156,
+    267,
+    392,
+    412,
+    512,
+    453,
+    512,
+    409,
+    512
+   ]
+  },
+  "greedy_k4": {
+   "tok_s": 1005.7,
+   "runs": [
+    962.8,
+    1005.7,
+    1015.0
+   ],
+   "tokens": 9564,
+   "tokens_per_request": [
+    512,
+    193,
+    497,
+    245,
+    309,
+    504,
+    388,
+    473,
+    512,
+    307,
+    127,
+    190,
+    512,
+    496,
+    512,
+    134,
+    382,
+    374,
+    466,
+    512,
+    506,
+    512,
+    389,
+    512
+   ]
+  },
+  "t1_k1": {
+   "tok_s": 333.6,
+   "runs": [
+    329.0,
+    347.2,
+    333.6
+   ],
+   "tokens": 9362,
+   "tokens_per_request": [
+    512,
+    202,
+    512,
+    385,
+    335,
+    512,
+    288,
+    297,
+    499,
+    320,
+    93,
+    203,
+    476,
+    464,
+    512,
+    113,
+    352,
+    282,
+    482,
+    512,
+    512,
+    512,
+    475,
+    512
+   ]
+  }
+ },
+ "random1k": {
+  "1": {
+   "tok_s": 502.5
+  },
+  "2": {
+   "tok_s": 495.0
+  },
+  "4": {
+   "tok_s": 984.5
+  }
+ },
+ "gsm8k": {
+  "n": 200,
+  "accuracy": 0.85,
+  "seconds": 89
+ },
+ "server_accept_log": [
+  "[2026-12-02 05:54:38 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.95, accept rate: 0.56, cuda graph: True, gen throughput (token/s): 662.30, #queue-req: 0",
+  "[2026-12-02 05:54:38 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.65, accept rate: 0.66, cuda graph: True, gen throughput (token/s): 731.58, #queue-req: 0",
+  "[2026-12-02 05:54:39 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.45, accept rate: 0.64, cuda graph: True, gen throughput (token/s): 768.53, #queue-req: 0",
+  "[2026-12-02 05:54:39 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.77, accept rate: 0.40, cuda graph: True, gen throughput (token/s): 508.56, #queue-req: 0",
+  "[2026-12-02 05:54:39 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.85, accept rate: 0.69, cuda graph: True, gen throughput (token/s): 792.32, #queue-req: 0",
+  "[2026-12-02 05:54:39 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.45, accept rate: 0.64, cuda graph: True, gen throughput (token/s): 770.66, #queue-req: 0",
+  "[2026-12-02 05:54:40 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.98, accept rate: 0.42, cuda graph: True, gen throughput (token/s): 518.80, #queue-req: 0",
+  "[2026-12-02 05:54:40 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.75, accept rate: 0.82, cuda graph: True, gen throughput (token/s): 888.79, #queue-req: 0",
+  "[2026-12-02 05:54:40 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.47, accept rate: 0.50, cuda graph: True, gen throughput (token/s): 634.53, #queue-req: 0",
+  "[2026-12-02 05:54:41 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.88, accept rate: 0.55, cuda graph: True, gen throughput (token/s): 651.01, #queue-req: 0",
+  "[2026-12-02 05:54:41 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 7.22, accept rate: 0.89, cuda graph: True, gen throughput (token/s): 956.88, #queue-req: 0",
+  "[2026-12-02 05:54:41 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.08, accept rate: 0.44, cuda graph: True, gen throughput (token/s): 579.32, #queue-req: 0",
+  "[2026-12-02 05:54:42 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.95, accept rate: 0.56, cuda graph: True, gen throughput (token/s): 627.85, #queue-req: 0",
+  "[2026-12-02 05:54:42 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.20, accept rate: 0.60, cuda graph: True, gen throughput (token/s): 731.69, #queue-req: 0",
+  "[2026-12-02 05:54:42 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.38, accept rate: 0.48, cuda graph: True, gen throughput (token/s): 576.90, #queue-req: 0",
+  "[2026-12-02 05:54:42 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.47, accept rate: 0.78, cuda graph: True, gen throughput (token/s): 855.19, #queue-req: 0",
+  "[2026-12-02 05:54:43 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.08, accept rate: 0.58, cuda graph: True, gen throughput (token/s): 709.18, #queue-req: 0",
+  "[2026-12-02 05:54:43 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.72, accept rate: 0.53, cuda graph: True, gen throughput (token/s): 627.87, #queue-req: 0",
+  "[2026-12-02 05:54:43 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.67, accept rate: 0.67, cuda graph: True, gen throughput (token/s): 794.36, #queue-req: 0",
+  "[2026-12-02 05:54:44 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.15, accept rate: 0.45, cuda graph: True, gen throughput (token/s): 555.95, #queue-req: 0",
+  "[2026-12-02 05:54:44 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.30, accept rate: 0.61, cuda graph: True, gen throughput (token/s): 710.66, #queue-req: 0",
+  "[2026-12-02 05:54:44 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.38, accept rate: 0.48, cuda graph: True, gen throughput (token/s): 616.33, #queue-req: 0",
+  "[2026-12-02 05:54:44 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.05, accept rate: 0.58, cuda graph: True, gen throughput (token/s): 678.21, #queue-req: 0",
+  "[2026-12-02 05:54:45 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.53, accept rate: 0.79, cuda graph: True, gen throughput (token/s): 859.47, #queue-req: 0",
+  "[2026-12-02 05:54:45 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.67, accept rate: 0.53, cuda graph: True, gen throughput (token/s): 660.89, #queue-req: 0",
+  "[2026-12-02 05:54:45 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.50, accept rate: 0.64, cuda graph: True, gen throughput (token/s): 735.36, #queue-req: 0",
+  "[2026-12-02 05:54:46 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.85, accept rate: 0.41, cuda graph: True, gen throughput (token/s): 515.26, #queue-req: 0",
+  "[2026-12-02 05:54:46 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.15, accept rate: 0.74, cuda graph: True, gen throughput (token/s): 861.79, #queue-req: 0",
+  "[2026-12-02 05:54:46 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.65, accept rate: 0.38, cuda graph: True, gen throughput (token/s): 466.11, #queue-req: 0",
+  "[2026-12-02 05:54:47 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.20, accept rate: 0.74, cuda graph: True, gen throughput (token/s): 880.10, #queue-req: 0",
+  "[2026-12-02 05:54:47 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.03, accept rate: 0.57, cuda graph: True, gen throughput (token/s): 660.65, #queue-req: 0",
+  "[2026-12-02 05:54:47 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.50, accept rate: 0.64, cuda graph: True, gen throughput (token/s): 732.44, #queue-req: 0",
+  "[2026-12-02 05:54:47 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.62, accept rate: 0.38, cuda graph: True, gen throughput (token/s): 508.60, #queue-req: 0",
+  "[2026-12-02 05:54:48 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.12, accept rate: 0.59, cuda graph: True, gen throughput (token/s): 678.31, #queue-req: 0",
+  "[2026-12-02 05:54:48 PID285] Decode batch, #running-req: 1, #full token: 0, full token usage: 0.00, #window_1024 token: 0, window_1024 token usage: 0.00, mamba num: 0, mamba usage: 0.00, accept len: 6.45, accept rate: 0.78, cuda graph: True, gen throughput (token/s): 911.48, #queue-req: 0",
+  "[2026-12-02 05:54:48 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.75, accept rate: 0.39, cuda graph: True, gen throughput (token/s): 515.62, #queue-req: 0",
+  "[2026-12-02 05:54:49 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.08, accept rate: 0.72, cuda graph: True, gen throughput (token/s): 867.38, #queue-req: 0",
+  "[2026-12-02 05:54:49 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.78, accept rate: 0.82, cuda graph: True, gen throughput (token/s): 889.86, #queue-req: 0",
+  "[2026-12-02 05:54:49 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.35, accept rate: 0.34, cuda graph: True, gen throughput (token/s): 472.41, #queue-req: 0",
+  "[2026-12-02 05:54:49 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.53, accept rate: 0.65, cuda graph: True, gen throughput (token/s): 732.44, #queue-req: 0",
+  "[2026-12-02 05:54:50 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 2.90, accept rate: 0.27, cuda graph: True, gen throughput (token/s): 386.75, #queue-req: 0",
+  "[2026-12-02 05:54:50 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.65, accept rate: 0.81, cuda graph: True, gen throughput (token/s): 894.57, #queue-req: 0",
+  "[2026-12-02 05:54:50 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.75, accept rate: 0.39, cuda graph: True, gen throughput (token/s): 531.48, #queue-req: 0",
+  "[2026-12-02 05:54:51 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.33, accept rate: 0.62, cuda graph: True, gen throughput (token/s): 721.02, #queue-req: 0",
+  "[2026-12-02 05:54:51 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.47, accept rate: 0.64, cuda graph: True, gen throughput (token/s): 765.01, #queue-req: 0",
+  "[2026-12-02 05:54:51 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.53, accept rate: 0.50, cuda graph: True, gen throughput (token/s): 601.34, #queue-req: 0",
+  "[2026-12-02 05:54:52 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 6.28, accept rate: 0.75, cuda graph: True, gen throughput (token/s): 828.53, #queue-req: 0",
+  "[2026-12-02 05:54:52 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.00, accept rate: 0.43, cuda graph: True, gen throughput (token/s): 566.25, #queue-req: 0",
+  "[2026-12-02 05:54:52 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.08, accept rate: 0.58, cuda graph: True, gen throughput (token/s): 669.98, #queue-req: 0",
+  "[2026-12-02 05:54:52 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 3.00, accept rate: 0.29, cuda graph: True, gen throughput (token/s): 418.16, #queue-req: 0",
+  "[2026-12-02 05:54:53 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.88, accept rate: 0.55, cuda graph: True, gen throughput (token/s): 635.17, #queue-req: 0",
+  "[2026-12-02 05:54:53 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 7.10, accept rate: 0.87, cuda graph: True, gen throughput (token/s): 959.61, #queue-req: 0",
+  "[2026-12-02 05:54:53 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.12, accept rate: 0.59, cuda graph: True, gen throughput (token/s): 734.58, #queue-req: 0",
+  "[2026-12-02 05:54:54 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.67, accept rate: 0.53, cuda graph: True, gen throughput (token/s): 618.13, #queue-req: 0",
+  "[2026-12-02 05:54:54 PID285] Decode batch, #running-req: 1, #full token: 0, full token usage: 0.00, #window_1024 token: 0, window_1024 token usage: 0.00, mamba num: 0, mamba usage: 0.00, accept len: 6.60, accept rate: 0.80, cuda graph: True, gen throughput (token/s): 924.82, #queue-req: 0",
+  "[2026-12-02 05:54:54 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.58, accept rate: 0.51, cuda graph: True, gen throughput (token/s): 610.80, #queue-req: 0",
+  "[2026-12-02 05:54:54 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 5.97, accept rate: 0.71, cuda graph: True, gen throughput (token/s): 797.20, #queue-req: 0",
+  "[2026-12-02 05:54:55 PID285] Decode batch, #running-req: 1, #full token: 0, full token usage: 0.00, #window_1024 token: 0, window_1024 token usage: 0.00, mamba num: 0, mamba usage: 0.00, accept len: 6.05, accept rate: 0.72, cuda graph: True, gen throughput (token/s): 849.22, #queue-req: 0",
+  "[2026-12-02 05:54:55 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 2.90, accept rate: 0.27, cuda graph: True, gen throughput (token/s): 390.95, #queue-req: 0",
+  "[2026-12-02 05:54:55 PID285] Decode batch, #running-req: 1, #full token: 1024, full token usage: 0.00, #window_1024 token: 1024, window_1024 token usage: 0.00, mamba num: 4, mamba usage: 0.00, accept len: 4.20, accept rate: 0.46, cuda graph: True, gen throughput (token/s): 626.92, #queue-req: 0"
+ ],
+ "startup_s": 289,
+ "peak_gpu_mib": 209136,
+ "version": "0.0.0.dev1+inkling2"
+}

@@ -80,8 +80,10 @@ class MemPeak:
             time.sleep(0.2)
 
 
-def serve_and_bench(cmd, env, port, model_name, version_cmd=None, client_args=()):
+def serve_and_bench(cmd, env, port, model_name, version_cmd=None, client_args=(), label="run"):
     import requests
+
+    os.environ["BENCH_LABEL"] = label
 
     log = open("/tmp/server.log", "w")
     mem = MemPeak()
@@ -116,6 +118,12 @@ def serve_and_bench(cmd, env, port, model_name, version_cmd=None, client_args=()
     res["peak_gpu_mib"] = mem.peak
     if version_cmd:
         res["version"] = subprocess.run(version_cmd, capture_output=True, text=True, shell=True).stdout.strip()[-300:]
+    # also keep it on the cache volume, so a dropped local client does not lose the run
+    label = os.environ.get("BENCH_LABEL", "run")
+    os.makedirs("/cache/serve_results", exist_ok=True)
+    with open(f"/cache/serve_results/{GPU.lower()}_{label}_{time.strftime('%Y%m%dT%H%M%S')}.json", "w") as f:
+        json.dump(res, f, indent=1)
+    cache_vol.commit()
     return res
 
 
@@ -125,7 +133,7 @@ def run_ours(extra: list[str], client: tuple = (), cap_gib: float = 32.0):
     cmd = [sys.executable, "-c", OURS_LAUNCH.format(cap=int(cap_gib * 2**30) if cap_gib else 2**50, args=args)]
     return serve_and_bench(cmd, {"PYTHONPATH": "/root"}, 8000, "inkling-2-mini",
                            "git -C /root describe --always 2>/dev/null; python -c 'import torch,triton;print(torch.__version__, triton.__version__)'",
-                           client_args=client)
+                           client_args=client, label="ours-" + "-".join(a.strip("-") for a in extra)[:40])
 
 
 SGLANG_FLAGS = ["--model-path", MODEL, "--tp", "1", "--ep", "1", "--attention-backend", "fa4", "--dtype", "bfloat16",
@@ -140,7 +148,7 @@ SGLANG_ENV = {"SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL": "1", "SGLANG_OPT_DSV
 def run_sglang(extra: list[str], client: tuple = ()):
     cmd = ["python3", "-m", "sglang.launch_server"] + SGLANG_FLAGS + extra
     return serve_and_bench(cmd, SGLANG_ENV, 30000, MODEL, "python3 -c 'import sglang;print(sglang.__version__)'",
-                           client_args=client)
+                           client_args=client, label="sglang-" + "-".join(a.strip("-") for a in extra)[:40])
 
 
 VLLM_FLAGS = ["--tensor-parallel-size", "1", "--reasoning-parser", "inkling",
@@ -154,7 +162,8 @@ VLLM_FLAGS = ["--tensor-parallel-size", "1", "--reasoning-parser", "inkling",
 def run_vllm(extra: list[str], client: tuple = ()):
     cmd = ["vllm", "serve", MODEL] + VLLM_FLAGS + extra
     return serve_and_bench(cmd, {}, 8000, MODEL, "python3 -c 'import vllm;print(vllm.__version__)'",
-                           client_args=("--ttft", "1024,4096", *client))
+                           client_args=("--ttft", "1024,4096", *client),
+                           label="vllm-" + "-".join(a.strip("-") for a in extra)[:40])
 
 
 @app.local_entrypoint()
