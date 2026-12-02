@@ -6,6 +6,7 @@ Modal: modal run modal/engine_app.py::parity --args "vision_check.py"   (no memo
 import gc
 import sys
 
+import os
 import torch
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,11 +26,17 @@ messages = [{"role": "user", "content": [{"type": "image", "image": img},
 
 from transformers import AutoProcessor, Inkling2LoopForConditionalGeneration  # noqa: E402
 
+
+def _ref_experts():
+    """torch 2.9's grouped_mm (CUTLASS, sm90 TMA path) faults on sm_10x (B200/B300): the reference loops over experts."""
+    impl = os.environ.get("INKLING_REF_EXPERTS") or ("eager" if torch.cuda.get_device_capability()[0] == 10 else "")
+    return {"experts_implementation": impl} if impl else {}
+
 proc = AutoProcessor.from_pretrained(path)
 enc = proc.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_dict=True,
                                return_tensors="pt", reasoning_effort="none")
 print("prompt tokens", enc["input_ids"].shape[1], "image tokens", int((enc["input_ids"] == 200054).sum()))
-hf = Inkling2LoopForConditionalGeneration.from_pretrained(path, dtype=torch.bfloat16, device_map="cuda").eval()
+hf = Inkling2LoopForConditionalGeneration.from_pretrained(path, dtype=torch.bfloat16, device_map="cuda", **_ref_experts()).eval()
 with torch.no_grad():
     inp = {k: v.to("cuda") for k, v in enc.items()}
     hf_logits = hf(**inp).logits[0, -1].float().cpu()

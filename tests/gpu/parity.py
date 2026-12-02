@@ -17,14 +17,21 @@ import gc
 import sys
 import time
 
+import os
 import torch
 
 sys.path.insert(0, "/root")
 from inkling_engine.batch import Batch, SeqChunk  # noqa: E402
 from inkling_engine.cache import CacheSpec, InklingCache  # noqa: E402
 from inkling_engine.config import InklingConfig  # noqa: E402
-from inkling_engine.model import InklingModel  # noqa: E402
+from inkling_engine.model import InklingModel, RefBackend  # noqa: E402
 from inkling_engine.weights import load_weights  # noqa: E402
+
+
+def _ref_experts():
+    """torch 2.9's grouped_mm (CUTLASS, sm90 TMA path) faults on sm_10x (B200/B300): the reference loops over experts."""
+    impl = os.environ.get("INKLING_REF_EXPERTS") or ("eager" if torch.cuda.get_device_capability()[0] == 10 else "")
+    return {"experts_implementation": impl} if impl else {}
 
 PROMPT = (
     "The history of numerical weather prediction begins in the 1920s, when Lewis Fry Richardson "
@@ -63,7 +70,7 @@ def hf_logits(path, ids):
     from transformers import Inkling2LoopForCausalLM
 
     t0 = time.time()
-    model = Inkling2LoopForCausalLM.from_pretrained(path, dtype=torch.bfloat16, device_map="cuda")
+    model = Inkling2LoopForCausalLM.from_pretrained(path, dtype=torch.bfloat16, device_map="cuda", **_ref_experts())
     model.eval()
     print(f"hf load {time.time() - t0:.0f}s")
     with torch.no_grad():
@@ -113,13 +120,23 @@ def main():
     w = load_weights(cfg, path)
     print(f"engine load {time.time() - t0:.0f}s, mem {torch.cuda.memory_allocated() / 2**30:.1f} GiB")
     cache = InklingCache(cfg, CacheSpec(slots=2, max_ctx=4096, ring=cfg.sliding_window + 64))
-    model = InklingModel(cfg, w)
+    exact = os.environ.get("INKLING_EXACT") == "1"  # fp32 GEMMs: no dependence on the GPU's bf16 accumulation
+    model = InklingModel(cfg, w, backend=RefBackend(cfg, exact=True) if exact else None)
 
     cache.reset_slot(0)
     t0 = time.time()
     full = engine_prefill(model, cache, ids)
     print(f"engine prefill {len(ids)} tok in {time.time() - t0:.1f}s (reference ops)")
     ok = True
+    dump = os.environ.get("INKLING_DUMP")  # save logits for cross-GPU comparison
+    if dump:
+        os.makedirs(os.path.dirname(dump), exist_ok=True)
+        model.capture_visits = list(range(cfg.num_visits + 1))  # hidden state entering every visit
+        cache.reset_slot(1)
+        _, caps = model.forward(Batch.build([SeqChunk(1, 0, len(ids), "all")], [ids]), cache)
+        model.capture_visits = []
+        torch.save({"engine": full.float().cpu(), "hf": hf, "ids": ids,
+                    "visits": {k: v.float().cpu() for k, v in caps.items()}}, dump)
     if hf is not None:
         top1, kl = compare("engine-vs-hf", full.cpu(), hf)
         ok &= top1 >= 0.90 and kl < 5e-2
