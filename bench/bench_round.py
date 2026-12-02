@@ -51,9 +51,9 @@ if prof_w:
         for _ in range(10):
             vg.graph.replay()
         torch.cuda.synchronize()
-    print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=16, max_name_column_width=40))
+    print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=int(__import__("os").environ.get("PROF_ROWS", "16")), max_name_column_width=60))
     with profile(activities=[ProfilerActivity.CUDA]) as prof:
         for _ in range(10):
             g.replay()
         torch.cuda.synchronize()
-    print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=16, max_name_column_width=40))
+    print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=int(__import__("os").environ.get("PROF_ROWS", "16")), max_name_column_width=60))

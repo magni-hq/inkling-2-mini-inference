@@ -10,6 +10,7 @@ committed row count.
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass, field
 
@@ -24,6 +25,7 @@ from .sampling import Sampling, accept_sampled, probs, sample
 from .weights import load_weights
 
 VERIFY_WIDTHS = (2, 4, 8)
+FORCE_WIDTH = int(os.environ.get("INKLING_FORCE_WIDTH", "0"))  # experiments: one verify width for every round
 GAMMA = 7  # drafted tokens per DSpark round
 SEEDED_GAMMA = 2.0  # fixed confidence calibration for seeded requests (reproducible width choices)
 IMAGE_TOKEN_ID = 200054
@@ -304,6 +306,8 @@ class Engine:
         """Width maximizing expected committed tokens per ms. The drafter's confidences overstate
         acceptance; gamma (confidence ** gamma) is tuned online by `_observe`. Seeded requests use the fixed
         calibration costs (reproducible); the others the online measured ones."""
+        if FORCE_WIDTH:
+            return FORCE_WIDTH
         costs = self.seeded_costs if seeded else self.costs
         best, best_rate = VERIFY_WIDTHS[0], -1.0
         for m in VERIFY_WIDTHS:
