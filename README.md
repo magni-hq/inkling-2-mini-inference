@@ -63,6 +63,9 @@ Bold: our lead over the best other engine, where it is larger than the spread be
   [#69168](https://github.com/vllm-project/vllm/pull/69168). "random 1k/1k" uses that pull request's lengths, but our
   prompts are independent random ids ([why it isn't comparable with that PR](docs/benchmarks.md)).
 
+**On a B300:** the engine runs (sm_103, CUDA 13), but vLLM leads there at every concurrency and on long-prompt TTFT, and
+SGLang from two requests on. See [docs/b300.md](docs/b300.md).
+
 ## 📊 What was measured, and what was not
 
 | Item | Result | Evidence |
