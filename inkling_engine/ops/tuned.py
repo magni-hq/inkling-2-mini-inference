@@ -17,6 +17,7 @@ import triton
 from triton.runtime.autotuner import Autotuner
 
 USE_PINS = os.environ.get("INKLING_AUTOTUNE", "0") != "1"
+SM10 = os.environ.get("INKLING_SM10_PINS", "1") == "1"  # B200/B300 pins and variants (off: the RTX choices)
 MAX_SPILL = 64  # bytes of register spill per thread a config may have to be launched by the autotuner
 
 
@@ -26,9 +27,10 @@ class Tuner(Autotuner):
     pin_args = ()
 
     def pinned(self, key):
-        if not USE_PINS or torch.cuda.get_device_capability() != (12, 0):
+        cap = torch.cuda.get_device_capability()
+        if not USE_PINS or (cap != (12, 0) and not (cap[0] == 10 and SM10)):
             return None
-        table = PINS.get(self.base_fn.__name__, {})
+        table = (PINS if cap == (12, 0) else PINS_SM10).get(self.base_fn.__name__, {})
         pin = table.get(tuple(key[:len(self.keys)]) + tuple(str(self.nargs[a].dtype)[6:] for a in self.pin_args))
         if pin is None:
             return None
@@ -134,3 +136,7 @@ PINS = {
         (2304, 1152, 0, 128): (64, 128, 4, 3), (2304, 2304, 1, 128): (128, 256, 4, 2),
     },
 }
+
+# B200/B300 (sm_10x): no pins yet. Cold sweeps (bench/bench_grouped_cold.py, WIDE=1) favoured 128-wide grouped
+# tiles, but in real verify steps they lost to the autotuner's picks (ab_step.py, m=8: 6.28 vs 5.85 ms).
+PINS_SM10 = {}

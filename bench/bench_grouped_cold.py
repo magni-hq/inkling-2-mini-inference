@@ -22,6 +22,9 @@ SHIPPED = {("nvfp4", 1, 16): (64, 256, 8, 3), ("nvfp4", 0, 16): (64, 128, 4, 3),
            ("nvfp4", 1, 32): (128, 256, 8, 2), ("nvfp4", 0, 32): (128, 128, 4, 2),
            ("mxfp8", 1, 32): (64, 256, 4, 2), ("mxfp8", 0, 32): (32, 128, 8, 3)}
 CFGS = [(bn, bk, nw, ns) for bn in (32, 64, 128) for bk in (64, 128, 256) for nw in (2, 4, 8) for ns in (2, 3, 4)]
+if "WIDE" in __import__("os").environ:  # datacenter GPUs: smaller tiles, more CTAs, deeper pipelines
+    CFGS += [(bn, bk, nw, ns) for bn in (16, 32, 64) for bk in (128, 256, 512) for nw in (1, 2, 4)
+             for ns in (3, 4, 5, 6) if (bn, bk, nw, ns) not in CFGS]
 
 
 def nvfp4(e, n, k):

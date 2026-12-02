@@ -14,12 +14,14 @@ fused conv epilogue) sums the top-k rows of each token.
 
 from __future__ import annotations
 
+import os
+
 import torch
 import triton
 import triton.language as tl
 
 from .pdl import PDL_ON, enable as _pdl_enable, prefetch_rows_l2
-from .tuned import autotune
+from .tuned import SM10, autotune
 
 from ..quant import ExpertWeight
 
@@ -231,8 +233,11 @@ def moe_decode(x: torch.Tensor, ids: torch.Tensor, wts: torch.Tensor, w13: Exper
     rows = rows_buf if rows_buf is not None else torch.empty(pairs, hdim, dtype=torch.float32, device=x.device)
     f13 = w13.expert_factor if w13.fmt == "nvfp4" else wts_f
     f2 = w2.expert_factor if w2.fmt == "nvfp4" else wts_f
-    pin13 = _NVFP4_PIN13 if w13.fmt == "nvfp4" and hw_fp4 else None
-    pin2 = (_NVFP4_PIN2[min(t, 2)] if w2.fmt == "nvfp4" and hw_fp4 else None)
+    if _datacenter_blackwell() and hw_fp4:
+        pin13, pin2 = _SM10_PINS[(w13.fmt, 1)][_sm10_bucket(t)], _SM10_PINS[(w2.fmt, 0)][_sm10_bucket(t)]
+    else:
+        pin13 = _NVFP4_PIN13 if w13.fmt == "nvfp4" and hw_fp4 else None
+        pin2 = (_NVFP4_PIN2[min(t, 2)] if w2.fmt == "nvfp4" and hw_fp4 else None)
     _gemv_launch(pin13, pairs, n13, x, k, x.stride(0), w13.weight, _scale_view(w13), f13, ids_f, act, act.stride(0),
                  wts_f, n13, hdim, _fmt_id(w13), 1, gate_cap, up_cap, HW_FP4=hw_fp4)
     _gemv_launch(pin2, pairs, hdim, act, 1, act.stride(0), w2.weight, _scale_view(w2), f2, ids_f, rows,
@@ -245,6 +250,32 @@ def moe_decode(x: torch.Tensor, ids: torch.Tensor, wts: torch.Tensor, w13: Exper
 # so the same bits. w2 by token count: T=1 keeps (32, 128, 4, 3); T=2-3 (64, 128, 2, 3) (21.1 -> 15.7 us at T=2).
 _NVFP4_PIN13 = (32, 256, 2, 3)
 _NVFP4_PIN2 = {1: (32, 128, 4, 3), 2: (64, 128, 2, 3)}
+
+
+# B200/B300 (sm_10x), from DRAM-cold sweeps on a B300 (bench_moe_cold.py, WIDE=1): one-warp CTAs over 8-16 rows
+# keep far more loads in flight across 148 SMs than the RTX pins. NVFP4 w13 T=1 32.2 -> 12.0 us, T=2 43.8 -> 19.3,
+# T=8 160.5 -> 56.6; w2 T=2 20.1 -> 14.7, T=8 48.1 -> 35.9; MXFP8 w13 T=1 16.7 -> 12.3, w2 T=8 39.8 -> 30.7.
+# Keys (fmt, ACT) -> tokens bucket (1, 2, 8) -> (BN, BK, warps, stages).
+_SM10_PINS = {
+    ("nvfp4", 1): {1: (8, 256, 1, 4), 2: (8, 256, 1, 4), 8: (16, 256, 1, 4)},
+    ("nvfp4", 0): {1: (8, 128, 1, 5), 2: (16, 128, 1, 4), 8: (16, 128, 1, 5)},
+    ("mxfp8", 1): {1: (8, 256, 1, 4), 2: (8, 256, 1, 4), 8: (8, 256, 1, 4)},
+    ("mxfp8", 0): {1: (32, 128, 8, 2), 2: (8, 128, 1, 4), 8: (16, 128, 1, 4)},
+}
+
+
+def _sm10_bucket(t: int) -> int:
+    return 1 if t == 1 else (2 if t <= 3 else 8)
+
+
+_DC_BW = None
+
+
+def _datacenter_blackwell() -> bool:
+    global _DC_BW
+    if _DC_BW is None:
+        _DC_BW = torch.cuda.get_device_capability()[0] == 10 and SM10
+    return _DC_BW
 
 
 def _gemv_launch(pin, pairs, n, *args, **kw):
