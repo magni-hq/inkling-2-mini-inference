@@ -14,10 +14,15 @@ A kernel launched without the PDL attribute behaves as before (wait and trigger 
 
 import os
 
+import torch
+
 import triton
 import triton.language as tl
 
-PDL_ON = os.environ.get("INKLING_PDL", "1") == "1"
+# default on, except B200/B300 (sm_10x): there the early-launched kernels waiting on their predecessor cost more than
+# the overlap saves (bench/experiments/ab_step.py on a B300: decode step 4.07 ms with PDL, 3.64 ms without)
+PDL_ON = os.environ.get("INKLING_PDL", "0" if torch.cuda.is_available() and torch.cuda.get_device_capability()[0] == 10
+                        else "1") == "1"
 ACTIVE = [PDL_ON]  # runtime switch read at launch (graphs keep what they were captured with)
 # L2 prefetch per weight row before the wait; 1 KiB measured best (2 / 4 KiB: smaller gains on verify)
 PREFETCH_BYTES = tl.constexpr(int(os.environ.get("INKLING_PDL_PREFETCH", "1024")))
